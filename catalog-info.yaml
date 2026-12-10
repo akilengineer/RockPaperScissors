@@ -1,0 +1,12 @@
+
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: rock-paper-scissors
+  description: A Rock Paper Scissors game built with vanilla JavaScript.
+  annotations:
+    github.com/project-slug: akilengineer/RockPaperScissors
+spec:
+  type: website
+  lifecycle: experimental
+  owner: user:default/guest
