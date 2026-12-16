@@ -44,10 +44,7 @@ At the end of the game, the player's score is compared against the computer's sc
 
 ## Infrastructure & Deployment
 
-Unlike simply hosting the application through GitHub Pages, this project uses AWS infrastructure provisioned and managed through Terraform.
-
-The application is a static website, so it does not require a backend server, database, or continuously running compute resources.
-
+Backstage is integrated into the developer workflow to initiate infrastructure changes through a self-service process, including creating Pull Requests (PRs) in GitHub. This allows infrastructure changes to follow the standard review and approval process before being merged and deployed.
 ### Architecture
 
 The deployment uses the following AWS services:
