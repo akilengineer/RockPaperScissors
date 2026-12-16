@@ -1,0 +1,104 @@
+---
+
+name: RockPaperScissors Terraform Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform-pipeline.yml'
+      - '.tflint.hcl'
+      - '.trivyignore'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'terraform/**'
+      - '.github/workflows/terraform-pipeline.yml'
+      - '.tflint.hcl'
+      - '.trivyignore'
+
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Select the stage to run
+        required: true
+        type: choice
+        options:
+          - validate
+          - security
+          - plan
+          - deploy
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: terraform-rockpaperscissors
+  cancel-in-progress: false
+
+jobs:
+  # TERRAFORM VALIDATION
+  validate:
+    name: Terraform Validate
+    if: |
+      github.event_name == 'push' ||
+      github.event_name == 'pull_request' ||
+      inputs.stage == 'validate' ||
+      inputs.stage == 'deploy'
+    uses: akilengineer/platform-foundation/.github/workflows/terraform-validate.yml@main
+    with:
+      working_directory: terraform
+      terraform_version: '1.10.0'
+
+  # TERRAFORM SECURITY
+  security:
+    name: Terraform Security
+    if: |
+      github.event_name == 'push' ||
+      github.event_name == 'pull_request' ||
+      inputs.stage == 'security' ||
+      inputs.stage == 'deploy'
+    uses: akilengineer/platform-foundation/.github/workflows/terraform-security.yml@main
+    with:
+      working_directory: terraform
+
+  # TERRAFORM PLAN / APPLY
+  deploy:
+    name: Terraform Plan / Apply
+    needs:
+      - validate
+      - security
+    if: |
+      always() &&
+      (
+        github.event_name == 'push' ||
+        inputs.stage == 'plan' ||
+        inputs.stage == 'deploy'
+      ) &&
+      (
+        (
+          github.event_name != 'push' &&
+          inputs.stage == 'plan'
+        ) ||
+        (
+          needs.validate.result == 'success' &&
+          needs.security.result == 'success'
+        )
+      )
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    uses: akilengineer/platform-foundation/.github/workflows/terraform-deploy.yml@main
+    with:
+      working_directory: terraform
+      terraform_version: '1.10.0'
+      aws_region: us-east-1
+      apply: ${{ github.event_name == 'push' || inputs.stage == 'deploy' }}
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
