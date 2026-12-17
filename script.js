@@ -1,127 +1,149 @@
-const rockBtn = document.querySelector("#rockBtn");
-const paperBtn = document.querySelector("#paperBtn");
-const scissorsBtn = document.querySelector("#scissorsBtn");
+// ---------- SETTINGS ----------
+const WINNING_SCORE = 5;
 
-let humanScore = 0;
-let computerScore = 0;
-let humanChoice = "";
-let gameOver = false;
-let again = false;
-
-// images for choices
 const choiceImages = {
     rock: "images/rock.svg",
     paper: "images/paper.svg",
     scissors: "images/scissors.svg"
-}
+};
 
+// what each choice wins against
+const beats = {
+    rock: "scissors",
+    paper: "rock",
+    scissors: "paper"
+};
 
+// ---------- PAGE ELEMENTS ----------
+const game = document.querySelector(".game");
+const arena = document.querySelector(".arena");
+const player = document.querySelector("#player");
+const computer = document.querySelector("#computer");
+const playerChoiceImg = document.querySelector("#playerChoiceImg");
+const computerChoiceImg = document.querySelector("#computerChoiceImg");
+const humanScoreText = document.querySelector("#humanScore");
+const computerScoreText = document.querySelector("#computerScore");
+const result = document.querySelector("#result");
+const gameControls = document.querySelector("#gameControls");
+const againBtn = document.querySelector("#againBtn");
 
-//cache images
-const playerChoiceImg = document.getElementById("playerChoiceImg");
+// ---------- GAME STATE ----------
+let humanScore = 0;
+let computerScore = 0;
+let roundInProgress = false; // true while the hands are shaking
+let gameOver = false;
 
-const computerChoiceImg = document.getElementById("computerChoiceImg");
+// ---------- CONTROLS ----------
+document.querySelector("#rockBtn").addEventListener("click", () => playRound("rock"));
+document.querySelector("#paperBtn").addEventListener("click", () => playRound("paper"));
+document.querySelector("#scissorsBtn").addEventListener("click", () => playRound("scissors"));
+againBtn.addEventListener("click", playAgain);
 
-const defaultImage = "images/rock.svg";
+document.addEventListener("keydown", (event) => {
+    // ignore held-down keys and browser shortcuts like Ctrl+R / Cmd+R
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
 
-playerChoiceImg.src = defaultImage
-computerChoiceImg.src = defaultImage;
-
-// buttons
-rockBtn.addEventListener("click", ()=> {
-    humanChoice = "rock";
-    playRound();
+    const key = event.key.toLowerCase();
+    if (key === "r") playRound("rock");
+    if (key === "p") playRound("paper");
+    if (key === "s") playRound("scissors");
 });
 
-paperBtn.addEventListener("click", ()=> {
+// ---------- GAMEPLAY ----------
 
-    humanChoice = "paper";
-    playRound();
-});
-
-scissorsBtn.addEventListener("click", ()=> {
-
-    humanChoice = "scissors";
-    playRound();
-});
-
-
-
-// This function generates a random number between 0-2, this controls what option the computer will pick
-function getComputerChoice(){
-    let choice = ["rock", "paper", "scissors"];
-    return choice [Math.floor(Math.random()*3)];
+// picks a random number from 0-2, which decides what the computer plays
+function getComputerChoice() {
+    const choices = ["rock", "paper", "scissors"];
+    return choices[Math.floor(Math.random() * 3)];
 }
 
+// step 1: shake both fists, then reveal the choices
+function playRound(humanChoice) {
+    if (roundInProgress || gameOver) return;
+    roundInProgress = true;
 
-// updates scores
-function updateScore(){
-    document.getElementById("humanScore").textContent = humanScore;
-    document.getElementById("computerScore").textContent = computerScore;
+    resetHands();
+    result.textContent = "Rock, paper, scissors…";
+    arena.classList.add("shaking");
+    gameControls.classList.add("waiting");
+
+    setTimeout(() => {
+        arena.classList.remove("shaking");
+        gameControls.classList.remove("waiting");
+        roundInProgress = false;
+        showRoundResult(humanChoice, getComputerChoice());
+    });
 }
 
-
-// gameplay
-function playRound() {
-    const computerChoice = getComputerChoice();
+// step 2: show the hands and work out who won the round
+function showRoundResult(humanChoice, computerChoice) {
     playerChoiceImg.src = choiceImages[humanChoice];
     computerChoiceImg.src = choiceImages[computerChoice];
-    if (humanChoice === computerChoice){
-        console.log("Tie");
+    playerChoiceImg.alt = `You played ${humanChoice}`;
+    computerChoiceImg.alt = `Computer played ${computerChoice}`;
+
+    if (humanChoice === computerChoice) {
+        result.textContent = `You both played ${humanChoice}. It's a tie.`;
         return;
     }
-    if 
-    (humanChoice === "scissors" && computerChoice === "paper" || humanChoice === "paper" && computerChoice === "rock" || humanChoice === "rock" && computerChoice === "scissors")
-        humanScore ++;
-    else{
-        computerScore ++;
+
+    if (beats[humanChoice] === computerChoice) {
+        humanScore++;
+        player.classList.add("winner");
+        computer.classList.add("loser");
+        result.textContent = `You win the round: ${humanChoice} beats ${computerChoice}.`;
+    } else {
+        computerScore++;
+        computer.classList.add("winner");
+        player.classList.add("loser");
+        result.textContent = `You lose the round: ${computerChoice} beats ${humanChoice}.`;
     }
-    console.log(humanChoice);
+
     updateScore();
-    endGame();
-}
 
-
-// function to end the game once either player reaches 5
-function endGame(){
-    if ( humanScore === 5 || computerScore === 5){
-        gameOver = true;
-        document.getElementById("gameControls").style.display = "none";
-        againBtn.style.display = "block";
-        showWinner();
+    if (humanScore === WINNING_SCORE || computerScore === WINNING_SCORE) {
+        endGame();
     }
 }
 
-//results
-const winner = document.getElementById("result");
-function showWinner (){
-    if (humanScore === 5){
-        winner.textContent = "Congratulations! You won!";
-    }
-    else{
-        winner.textContent = "You lost. RIP."
-    }
+function updateScore() {
+    humanScoreText.textContent = humanScore;
+    computerScoreText.textContent = computerScore;
 }
 
-//play again
-document.getElementById("againBtn").addEventListener("click", playAgain);
+// puts both hands back to a plain fist
+function resetHands() {
+    player.classList.remove("winner", "loser");
+    computer.classList.remove("winner", "loser");
+    playerChoiceImg.src = choiceImages.rock;
+    computerChoiceImg.src = choiceImages.rock;
+    playerChoiceImg.alt = "Your hand";
+    computerChoiceImg.alt = "Computer's hand";
+}
+
+// runs once either player reaches the winning score
+function endGame() {
+    gameOver = true;
+    game.classList.add("game-over");
+    result.textContent = humanScore === WINNING_SCORE
+        ? "Congratulations! You won!"
+        : "You lost. RIP.";
+
+    gameControls.hidden = true;
+    againBtn.hidden = false;
+    againBtn.focus(); // so keyboard players can press Enter to restart
+}
+
 function playAgain() {
-  gameEnded = false;
-  humanScore = 0;
-  computerScore = 0;
+    gameOver = false;
+    humanScore = 0;
+    computerScore = 0;
+    game.classList.remove("game-over");
 
-  playerChoiceImg.src = defaultImage
-  computerChoiceImg.src = defaultImage;
+    updateScore();
+    resetHands();
+    result.textContent = "Make your move.";
 
-  // reset scores on screen
-  updateScore();
-
-  // reset winner text
-  winner.textContent = "";
-
-  // show game controls again
-  document.getElementById("gameControls").style.display = "flex";
-
-  // hide play again button
-  document.getElementById("againBtn").style.display = "none";
+    againBtn.hidden = true;
+    gameControls.hidden = false;
 }

@@ -1,4 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+/* ---------- COLORS ----------
+   Change a color here and it updates everywhere it's used. */
+:root {
+  --background: #222224;
+  --panel: #2d2d30;
+  --text: #ffffff;
+  --muted: #b4b4ba;
+  --pink: #f0388f;
+  --pink-dark: #c42474;
+}
 
 /* ---------- CSS RESET ---------- */
 *,
@@ -7,119 +18,250 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Inter';
 }
-/* ---------- NORMAL STYLES ---------- */
 
-body{
-  color: white;
+/* Makes the "hidden" attribute win over rules like display: flex */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- PAGE ---------- */
+body {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #0F2027;  /* fallback for old browsers */
-background: -webkit-linear-gradient(to right, #4b4b4b, #2c2e2f, #0F2027);  /* Chrome 10-25, Safari 5.1-6 */
-background: linear-gradient(to right, #2a2a2a, #2f2f2f, #232323); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
-}
-html, body{
-  height: 100%;
-  margin: 0;
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  background: var(--background);
 }
 
-header{
+header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 24px;
+  padding: 16px;
 }
 
-.logo img{
-  padding-top: 15px;
-  padding-left: 15px;
-  width: 160px;
-  height: auto;
+/* clamp(smallest, preferred, largest) lets sizes follow the screen width */
+.logo img {
+  display: block;
+  width: clamp(96px, 12vw, 160px);
 }
 
-.banner img{
-  padding-right: 15px;
-  width: 290px;
-  height: auto;
+.banner img {
+  display: block;
+  width: clamp(170px, 22vw, 290px);
 }
 
-main{
+main {
   position: relative;
-  display: flex;
-  flex-direction: column;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 24px 16px 0;
   overflow: hidden;
-  padding-top:20px; 
 }
 
-.intro{
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
+.intro {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
   text-align: center;
-  font-size: 13px;
-  margin-top: 70px;
 }
 
-.game-container{
-  color: rgb(243, 79, 106);
+/* ---------- GAME ---------- */
+.game {
+  width: 100%;
+  max-width: 680px;
+  text-align: center;
+}
+
+/* Three columns: you, the score, the computer */
+.arena {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.player h2 {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hand {
+  width: clamp(104px, 26vw, 200px);
+  transition: opacity 0.25s, filter 0.25s, scale 0.25s;
+}
+
+/* Flip the computer's hand so the two players face each other */
+#computerChoiceImg {
+  transform: scaleX(-1);
+}
+
+.score {
   display: flex;
   justify-content: center;
+  gap: 10px;
+  font-size: clamp(40px, 10vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  color: var(--pink);
+}
+
+.scoreboard p {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+#result {
+  min-height: 60px;
+  margin: 20px 0 16px;
+  display: flex;
   align-items: center;
-  flex-direction: column;
-  margin-top: 110px;
-  
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.game{
+.winner .hand {
+  scale: 1.1;
+  filter: drop-shadow(0 0 18px var(--pink));
+}
 
-  flex-direction: column;
+.loser .hand {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.game-over #result {
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* ---------- BUTTONS ---------- */
+.actions {
+  min-height: 116px;
+  display: flex;
   align-items: center;
-  display: flex;
+  justify-content: center;
 }
 
-.controls{
-  padding-top: 30px;
+.controls {
   display: flex;
-  flex-direction: row;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  transition: opacity 0.2s;
 }
 
-.score{
-  display: flex;
-  flex-direction: row;
-  margin-top: 25px;
+.controls.waiting {
+  opacity: 0.45;
 }
 
-.hands{
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
-  width: 500px;
-  margin-bottom: 20px;
-}
-.hand img{
-  height: 60px;
-  width: auto;
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, translate 0.15s;
 }
 
-.btn{
-  background-color: #d73e90 ;
-  height: 40px;
-  color: white;
-  width: 130px;
-  margin: 35px 20px 10px 20px;
-  border: none;
+.btn {
+  flex: 1;
+  max-width: 150px;
+  padding: 12px 8px 14px;
+  background: var(--panel);
+  border: 2px solid #4a4a50;
+}
+
+.btn img {
+  display: block;
+  width: 56px;
+  margin: 0 auto 6px;
+}
+
+.btn:hover {
+  border-color: var(--pink);
+  translate: 0 -3px;
+}
+
+.btn:active {
+  translate: 0 0;
 }
 
 #againBtn {
-  display: none;
+  padding: 16px 40px;
+  background: var(--pink-dark);
+  border: none;
 }
 
-.minions img{
-  position: absolute;
-  width:  300px;
-  height: auto;
-  top: 670px;
-  left: -18px;
+#againBtn:hover {
+  background: #a81c62;
+}
+
+/* Outline for people moving around with the Tab key */
+button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* The keys do nothing once the game is over. "visibility" keeps the empty
+   space, so the page doesn't jump. */
+.game-over .hint {
+  visibility: hidden;
+}
+
+/* ---------- GUARDS ---------- */
+.minions {
+  width: 260px;
+  margin: auto 0 -24px;
+}
+
+/* ---------- DIFFERENT SCREENS ---------- */
+
+/* Wide screens: guards stand in the bottom left corner */
+@media (min-width: 1150px) {
+  main {
+    padding-bottom: 40px;
+  }
+
+  .minions {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+  }
+}
+
+/* Touch screens have no keyboard, so hide the keyboard hint */
+@media (hover: none) {
+  .hint {
+    display: none;
+  }
+}
+
+/* Respect people who turned off animations on their device */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

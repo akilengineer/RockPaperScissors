@@ -3,64 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-     <script src="script.js" defer></script>
     <title>Rock, Paper, Scissors</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
 </head>
 <body>
     <header>
-        <div class ="logo">
-            <img src ="images/pngimg.com - squid_game_PNG37.png" alt="squid games logo"/>
+        <div class="logo">
+            <img src="images/pngimg.com - squid_game_PNG37.png" alt="Squid Game logo">
         </div>
         <div class="banner">
-            <img src ="images/final_game.png" alt="final game banner"/>
+            <img src="images/final_game.png" alt="The final game">
         </div>
     </header>
+
     <main>
-        <div class ="intro">
-            <h3>
+        <h1 class="intro">
             The game is rock, paper, scissors.<br>
-            Win, and you advance. Lose… and your game ends here.<br>
-        </div>
-        
-        <div class ="game-container">
+            Win, and you advance. Lose… and your game ends here.
+        </h1>
 
-
-            <div class ="game">
-            <div class ="hands">
-                <div class ="hand">
-                    <img id = "playerChoiceImg" alt="player choice image">
+        <div class="game">
+            <div class="arena">
+                <div class="player" id="player">
+                    <h2>You</h2>
+                    <img class="hand" id="playerChoiceImg" src="images/rock.svg" alt="Your hand">
                 </div>
 
-                <div class ="hand">
-                    <img id = "computerChoiceImg" alt="computer choice image">
+                <div class="scoreboard">
+                    <div class="score">
+                        <span id="humanScore">0</span>
+                        <span class="divider">:</span>
+                        <span id="computerScore">0</span>
+                    </div>
+                    <p>First to 5 wins</p>
+                </div>
+
+                <div class="player" id="computer">
+                    <h2>Computer</h2>
+                    <img class="hand" id="computerChoiceImg" src="images/rock.svg" alt="Computer's hand">
                 </div>
             </div>
-                <div class = score>
-                    <div id="humanScore" class="humanScore">0</div>
-                    <div id="computerScore">0</div>
+
+            <!-- aria-live makes screen readers announce the text when it changes -->
+            <p id="result" aria-live="polite">Make your move.</p>
+
+            <div class="actions">
+                <div class="controls" id="gameControls">
+                    <button class="btn" id="rockBtn"><img src="images/rock.svg" alt="">Rock</button>
+                    <button class="btn" id="paperBtn"><img src="images/paper.svg" alt="">Paper</button>
+                    <button class="btn" id="scissorsBtn"><img src="images/scissors.svg" alt="">Scissors</button>
                 </div>
 
-                <div class = "controls" id="gameControls">
-                    <button class ="btn" id="rockBtn">Rock</button>
-                    <button class ="btn" id="paperBtn">Paper</button>
-                    <button class ="btn" id="scissorsBtn">Scissors</button>
-                </div>
-
-                <button class ="btn" id="againBtn">Play Again</button>
+                <button id="againBtn" hidden>Play Again</button>
             </div>
-            <div id = "result"></div>
 
+            <p class="hint">Or press R, P or S on your keyboard</p>
         </div>
 
-
-
-
-
-        <div class ="minions">
-            <img src="images/soldiers.png">
-        </div>
-
+        <img class="minions" src="images/soldiers.png" alt="">
     </main>
 </body>
 </html>
