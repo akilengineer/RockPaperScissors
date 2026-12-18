@@ -62,15 +62,3 @@ data "aws_iam_policy_document" "cloudfront_access" {
     }
   }
 }
-
-# This resource used to write the bucket policy, which conflicted with the
-# policy written by the S3 module. Terraform stops tracking it without
-# deleting the live policy; the module's update then replaces it.
-# Delete this block once this change has been applied.
-removed {
-  from = aws_s3_bucket_policy.cloudfront_access
-
-  lifecycle {
-    destroy = false
-  }
-}
