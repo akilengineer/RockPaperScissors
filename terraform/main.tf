@@ -1,9 +1,15 @@
 # S3 bucket
 module "s3" {
-  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalS3?ref=v0.1.1"
+  source = "git::https://github.com/akilengineer/terraform-modules.git//modules/InternalS3?ref=v0.1.3"
 
   bucket_name        = var.application_name
   versioning_enabled = true
+
+  # The module owns the bucket policy and merges this CloudFront access
+  # rule with its HTTPS-only rules. Do not add a separate
+  # aws_s3_bucket_policy for this bucket.
+  attach_policy = true
+  policy        = data.aws_iam_policy_document.cloudfront_access.json
 
   tags = var.tags
 }
@@ -57,7 +63,14 @@ data "aws_iam_policy_document" "cloudfront_access" {
   }
 }
 
-resource "aws_s3_bucket_policy" "cloudfront_access" {
-  bucket = module.s3.bucket_id
-  policy = data.aws_iam_policy_document.cloudfront_access.json
+# This resource used to write the bucket policy, which conflicted with the
+# policy written by the S3 module. Terraform stops tracking it without
+# deleting the live policy; the module's update then replaces it.
+# Delete this block once this change has been applied.
+removed {
+  from = aws_s3_bucket_policy.cloudfront_access
+
+  lifecycle {
+    destroy = false
+  }
 }
