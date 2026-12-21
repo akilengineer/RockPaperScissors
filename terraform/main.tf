@@ -4,8 +4,12 @@ module "s3" {
 
   bucket_name        = var.application_name
   versioning_enabled = true
-  attach_policy      = true
-  policy             = data.aws_iam_policy_document.cloudfront_access.json
+
+  # The module owns the bucket policy and merges this CloudFront access
+  # rule with its HTTPS-only rules. Do not add a separate
+  # aws_s3_bucket_policy for this bucket.
+  attach_policy = true
+  policy        = data.aws_iam_policy_document.cloudfront_access.json
 
   tags = var.tags
 }
