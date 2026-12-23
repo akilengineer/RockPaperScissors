@@ -93,7 +93,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-      issues: write
     uses: akilengineer/platform-foundation/.github/workflows/terraform-deploy.yml@main
     with:
       working_directory: terraform
@@ -103,3 +102,4 @@ jobs:
     secrets:
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
       AWS_PLAN_ROLE_ARN: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+      PLAN_ENCRYPTION_KEY: ${{ secrets.PLAN_ENCRYPTION_KEY }}
