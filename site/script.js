@@ -9,7 +9,7 @@ const choiceImages = {
 
 // what each choice wins against
 const beats = {
-    rock: "scissors",
+    rock: "paper",
     paper: "rock",
     scissors: "paper"
 };
