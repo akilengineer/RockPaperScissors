@@ -73,27 +73,37 @@ The deployment uses the following AWS services:
 
 Terraform manages the AWS infrastructure, allowing resources to be provisioned consistently and changes to be reviewed through version control.
 
-The infrastructure configuration is maintained separately from the application code in the [Platform Foundation repository](https://github.com/akilengineer/platform-foundation).
+This application's infrastructure is defined in the `terraform/` folder, using shared modules from the [Terraform Modules repository](https://github.com/akilengineer/terraform-modules).
 
-This separation allows infrastructure provisioning and deployment logic to be reused across multiple application repositories.
+The Terraform state storage, IAM roles and reusable workflows are maintained in the [Platform Foundation repository](https://github.com/akilengineer/platform-foundation), so other applications can use them too.
 
 ### CI/CD
 
-GitHub Actions handles the application deployment workflow.
+GitHub Actions runs two separate pipelines. Both call reusable workflows from the Platform Foundation repository.
 
-Every pull request is linted and tested before it can be merged. The tests play the game in a simulated browser.
+| Pipeline | Covers | What it does |
+|---|---|---|
+| `app-pipeline.yml` | The game in `site/` | Lints, tests and publishes the website |
+| `terraform-pipeline.yml` | The infrastructure in `terraform/` | Validates, scans, plans and applies Terraform |
 
-The application repository consumes reusable workflows maintained in the Platform Foundation repository.
+How a change to the game reaches the live site:
 
-The deployment process uses:
-
-1. GitHub Actions to initiate the deployment workflow.
-2. GitHub OIDC to establish trusted authentication with AWS.
-3. An IAM deployment role to grant the workflow the required AWS permissions.
-4. Static website files uploaded to the S3 bucket.
-5. CloudFront to distribute the updated application.
+1. A pull request runs ESLint, html-validate and the tests, which play the game in a simulated browser. They must pass before it can be merged.
+2. After the merge, the same checks run again.
+3. The deployment waits for approval on the `production` environment.
+4. GitHub Actions signs in to AWS through OIDC, using an IAM deployment role.
+5. The files in `site/` are uploaded to S3, and the CloudFront cache is cleared.
+6. A smoke test confirms that the live page matches the one just published.
 
 No long-lived AWS access keys are required in the deployment workflow.
+
+To run the same checks locally:
+
+```bash
+npm ci
+npm run lint
+npm test
+```
 
 ## What I Learned
 
