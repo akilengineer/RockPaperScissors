@@ -1,4 +1,4 @@
-# Checks the game on every pull request.
+# Checks the game on every pull request, and publishes it after a merge.
 # The steps live in platform-foundation, so other apps can use them too.
 name: App Pipeline
 
@@ -6,6 +6,12 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - main
+    paths:
+      - 'site/**'
+      - '.github/workflows/app-pipeline.yml'
 
 permissions:
   contents: read
@@ -14,3 +20,18 @@ jobs:
   checks:
     name: App Checks
     uses: akilengineer/platform-foundation/.github/workflows/web-app-checks.yml@main
+
+  deploy:
+    name: App Deploy
+    needs: checks
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      id-token: write
+    uses: akilengineer/platform-foundation/.github/workflows/web-app-deploy.yml@main
+    with:
+      site_directory: site
+      bucket: rockpaperscissors-s3
+      domain: akilblanchard.com
+    secrets:
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
