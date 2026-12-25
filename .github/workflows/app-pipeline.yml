@@ -1,0 +1,16 @@
+# Checks the game on every pull request.
+# The steps live in platform-foundation, so other apps can use them too.
+name: App Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: App Checks
+    uses: akilengineer/platform-foundation/.github/workflows/web-app-checks.yml@main
