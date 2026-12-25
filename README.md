@@ -119,7 +119,7 @@ npm test
 
 ## Project Preview
 
-![Rock Paper Scissors Application](https://github.com/user-attachments/assets/01d8ef0d-41b2-4d60-b72c-5013e1f78abb)
+<img width="1508" height="836" alt="Screenshot 2026-12-25 at 2 19 57 PM" src="https://github.com/user-attachments/assets/7ccf78d3-3f4b-448f-baa0-f343bbc822ee" />
 
 ## Related Project
 
