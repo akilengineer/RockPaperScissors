@@ -10,9 +10,9 @@ No installation required. Open the application in your browser and start playing
 
 ## Overview
 
-The application allows a user to play Rock Paper Scissors against a computer opponent over three rounds. The computer randomly generates its selection, and the game compares both choices to determine the outcome of each round.
+The application allows a user to play Rock Paper Scissors against a computer opponent. The first to 3 points wins. The computer randomly generates its selection, and the game compares both choices to determine the outcome of each round.
 
-At the end of the game, the player's score is compared against the computer's score to determine the overall winner.
+The game ends as soon as either side reaches 3 points. The player can then start a new game.
 
 ## How to Play
 
@@ -21,14 +21,15 @@ At the end of the game, the player's score is compared against the computer's sc
 3. The computer randomly selects its move.
 4. The application compares both selections and displays the round result.
 5. Scores are updated based on the outcome.
-6. After three rounds, the final scores are compared and the winner is announced.
+6. The first to reach 3 points wins, and the winner is announced.
+7. Select Play Again to start a new game.
 
 ### Game Rules
 
 - Rock beats Scissors.
 - Scissors beats Paper.
 - Paper beats Rock.
-- Identical selections result in a tie.
+- Identical selections result in a tie, and neither side scores.
 
 ## Technologies
 
@@ -72,13 +73,15 @@ The deployment uses the following AWS services:
 
 Terraform manages the AWS infrastructure, allowing resources to be provisioned consistently and changes to be reviewed through version control.
 
-The infrastructure configuration is maintained separately from the application code in the [Platform Foundation repository](https://github.com/aengineer/platform-foundation).
+The infrastructure configuration is maintained separately from the application code in the [Platform Foundation repository](https://github.com/akilengineer/platform-foundation).
 
 This separation allows infrastructure provisioning and deployment logic to be reused across multiple application repositories.
 
 ### CI/CD
 
 GitHub Actions handles the application deployment workflow.
+
+Every pull request is linted and tested before it can be merged. The tests play the game in a simulated browser.
 
 The application repository consumes reusable workflows maintained in the Platform Foundation repository.
 
@@ -110,4 +113,4 @@ No long-lived AWS access keys are required in the deployment workflow.
 
 ## Related Project
 
-[Platform Foundation – Terraform Infrastructure and Reusable CI/CD Workflows](https://github.com/aengineer/platform-foundation)
+[Platform Foundation – Terraform Infrastructure and Reusable CI/CD Workflows](https://github.com/akilengineer/platform-foundation)

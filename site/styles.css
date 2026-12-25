@@ -165,10 +165,6 @@ main {
   transition: opacity 0.2s;
 }
 
-.controls.waiting {
-  opacity: 0.45;
-}
-
 button {
   font: inherit;
   font-weight: 600;

@@ -1,5 +1,5 @@
 // ---------- SETTINGS ----------
-const WINNING_SCORE = 5;
+const WINNING_SCORE = 3;
 
 const choiceImages = {
     rock: "images/rock.svg",
@@ -16,7 +16,6 @@ const beats = {
 
 // ---------- PAGE ELEMENTS ----------
 const game = document.querySelector(".game");
-const arena = document.querySelector(".arena");
 const player = document.querySelector("#player");
 const computer = document.querySelector("#computer");
 const playerChoiceImg = document.querySelector("#playerChoiceImg");
@@ -30,7 +29,6 @@ const againBtn = document.querySelector("#againBtn");
 // ---------- GAME STATE ----------
 let humanScore = 0;
 let computerScore = 0;
-let roundInProgress = false; // true while the hands are shaking
 let gameOver = false;
 
 // ---------- CONTROLS ----------
@@ -57,22 +55,12 @@ function getComputerChoice() {
     return choices[Math.floor(Math.random() * 3)];
 }
 
-// step 1: shake both fists, then reveal the choices
+// step 1: reset the hands, then reveal the choices
 function playRound(humanChoice) {
-    if (roundInProgress || gameOver) return;
-    roundInProgress = true;
+    if (gameOver) return;
 
     resetHands();
-    result.textContent = "Rock, paper, scissors…";
-    arena.classList.add("shaking");
-    gameControls.classList.add("waiting");
-
-    setTimeout(() => {
-        arena.classList.remove("shaking");
-        gameControls.classList.remove("waiting");
-        roundInProgress = false;
-        showRoundResult(humanChoice, getComputerChoice());
-    });
+    showRoundResult(humanChoice, getComputerChoice());
 }
 
 // step 2: show the hands and work out who won the round
@@ -127,7 +115,7 @@ function endGame() {
     game.classList.add("game-over");
     result.textContent = humanScore === WINNING_SCORE
         ? "Congratulations! You won!"
-        : "You lost. RIP.";
+        : "You lost.";
 
     gameControls.hidden = true;
     againBtn.hidden = false;

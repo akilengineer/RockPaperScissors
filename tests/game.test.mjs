@@ -23,7 +23,7 @@ function loadGame() {
     return {
         find,
         play(human, computer) {
-            window.Math.random = () => (choices.indexOf(computer) + 0.5) / 3;
+            window.Math.random = () => (choices.indexOf(computer) + 0.3) / 3;
             find(`#${human}Btn`).click();
         },
         score() {
@@ -47,20 +47,20 @@ for (const human of choices) {
     }
 }
 
-// Test that the game ends at 5 points and can be restarted.
-test("the game ends at 5 points and can be restarted", () => {
+// Test that the game ends at 3 points and can be restarted.
+test("the game ends at 3 points and can be restarted", () => {
     const game = loadGame();
 
-    // Win 5 rounds
-    for (let round = 1; round <= 5; round++) {
+    // Win 3 rounds
+    for (let round = 1; round <= 3; round++) {
         game.play("rock", "scissors");
     }
-    assert.equal(game.score(), "5:0");
+    assert.equal(game.score(), "3:0");
     assert.equal(game.find("#result").textContent, "Congratulations! You won!");
 
-    // A 6th round must not count
+    // A 4th round must not count
     game.play("rock", "scissors");
-    assert.equal(game.score(), "5:0");
+    assert.equal(game.score(), "3:0");
 
     // Play Again starts over
     game.find("#againBtn").click();
