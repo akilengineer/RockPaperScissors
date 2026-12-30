@@ -46,6 +46,7 @@ The game ends as soon as either side reaches 3 points. The player can then start
 ## Infrastructure & Deployment
 
 Backstage is integrated into the developer workflow to initiate infrastructure changes through a self-service process, including creating Pull Requests (PRs) in GitHub. This allows infrastructure changes to follow the standard review and approval process before being merged and deployed.
+
 ### Architecture
 
 The deployment uses the following AWS services:
