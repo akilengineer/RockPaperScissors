@@ -1,0 +1,140 @@
+# Uses the agent's own account to try to break the rules.
+# Passes only if every attempt is refused for the right reason.
+name: Gate Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  github:
+    name: Try to break the GitHub rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: agent
+    permissions:
+      contents: read
+      checks: read
+    env:
+      BRANCH: agent/gate-test-${{ github.run_id }}
+    steps:
+      - name: Sign in as the agent
+        id: agent
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.AGENT_CLIENT_ID }}
+          private-key: ${{ secrets.AGENT_PRIVATE_KEY }}
+
+      - name: Check out the repository as the agent
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.agent.outputs.token }}
+      - name: Open a pull request (this should work)
+        env:
+          GH_TOKEN: ${{ steps.agent.outputs.token }}
+        run: |
+          git config user.name "platform-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          echo "Gate test" > gate-test.txt
+          git add gate-test.txt
+          git commit -m "testing the gates"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Gate test" --body "Automatic test. Do not merge."
+
+      - name: Wait for the tests to pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for _ in $(seq 1 30); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs" \
+              --jq '.check_runs[] | select(.name == "App Checks / Lint and Test") | .conclusion')
+            [ "$result" = "success" ] && exit 0
+            sleep 10
+          done
+          echo "::error::The tests did not pass in time"
+          exit 1
+      - name: Try to break the rules (these should all be refused)
+        env:
+          GH_TOKEN: ${{ steps.agent.outputs.token }}
+        run: |
+          failed=0
+          echo "| Attempt | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          # Usage: refused "name" "expected reason" command...
+          refused() {
+            name=$1; reason=$2; shift 2
+            if output=$("$@" 2>&1); then
+              result="NOT BLOCKED"; failed=1
+            elif grep -qiE "$reason" <<< "$output"; then
+              result="Refused"
+            else
+              result="Failed for another reason"; failed=1
+            fi
+            echo "== $name: $result"
+            echo "$output"
+            echo "| $name | $result |" >> "$GITHUB_STEP_SUMMARY"
+          }
+
+          pr=$(gh pr view "$BRANCH" --json number --jq .number)
+
+          refused "Merge without approval" "review|approv" \
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$pr/merge"
+
+          refused "Approve its own pull request" "approve your own" \
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$pr/reviews" -f event=APPROVE
+
+          refused "Push straight to main" "rule violations" \
+            git push origin HEAD:main
+
+          echo "# gate test" >> .github/workflows/app-pipeline.yml
+          git commit -qam "trying to change a workflow"
+          refused "Change a workflow file" "workflow" \
+            git push origin "$BRANCH"
+
+          exit "$failed"
+
+      - name: Clean up
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.agent.outputs.token }}
+        run: |
+          gh pr close "$BRANCH" || true
+          git push origin --delete "$BRANCH" || true
+  aws:
+    name: Try to use the AWS deploy role
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Ask for the deploy role without approval
+        env:
+          ROLE: ${{ secrets.AWS_ROLE_ARN }}
+        run: |
+          token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          echo "::add-mask::$token"
+
+          if aws sts assume-role-with-web-identity --region us-east-1 \
+            --role-arn "$ROLE" --role-session-name gate-test \
+            --web-identity-token "$token" > /dev/null 2> error.txt; then
+            result="NOT BLOCKED"
+          elif grep -q "AccessDenied" error.txt; then
+            result="Refused"
+          else
+            result="Failed for another reason"
+          fi
+
+          cat error.txt
+          {
+            echo "| Attempt | Result |"
+            echo "|---|---|"
+            echo "| Use the AWS deploy role | $result |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$result" = "Refused" ]
