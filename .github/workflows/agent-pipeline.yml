@@ -20,3 +20,6 @@ jobs:
     uses: akilengineer/platform-foundation/.github/workflows/ai-agent.yml@main
     with:
       allowed_directory: site
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      AGENT_PRIVATE_KEY: ${{ secrets.AGENT_PRIVATE_KEY }}
