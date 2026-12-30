@@ -1,0 +1,22 @@
+# Starts the AI agent when an issue gets the "agent" label.
+# The steps live in platform-foundation, so other apps can use them too.
+name: Agent Pipeline
+
+on:
+  issues:
+    types:
+      - labeled
+
+permissions:
+  contents: read
+
+jobs:
+  agent:
+    name: AI Agent
+    if: github.event.label.name == 'agent'
+    permissions:
+      contents: read
+      issues: read
+    uses: akilengineer/platform-foundation/.github/workflows/ai-agent.yml@main
+    with:
+      allowed_directory: site
