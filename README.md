@@ -42,6 +42,7 @@ The game ends as soon as either side reaches 3 points. The player can then start
 - AWS Certificate Manager (ACM)
 - Terraform
 - GitHub Actions
+- Claude
 
 ## Infrastructure & Deployment
 
@@ -80,12 +81,14 @@ The Terraform state storage, IAM roles and reusable workflows are maintained in 
 
 ### CI/CD
 
-GitHub Actions runs two separate pipelines. Both call reusable workflows from the Platform Foundation repository.
+GitHub Actions runs these workflows. The three pipelines call reusable workflows from the Platform Foundation repository.
 
-| Pipeline | Covers | What it does |
+| Workflow | Covers | What it does |
 |---|---|---|
 | `app-pipeline.yml` | The game in `site/` | Lints, tests and publishes the website |
 | `terraform-pipeline.yml` | The infrastructure in `terraform/` | Validates, scans, plans and applies Terraform |
+| `agent-pipeline.yml` | Issues with the `agent` label | Asks an AI agent to make the change and open a pull request |
+| `gate-tests.yml` | The agent's limits | Checks that the agent can't merge, approve, push to `main`, edit workflows or use the AWS deployment role. Started by hand |
 
 How a change to the game reaches the live site:
 
@@ -106,6 +109,17 @@ npm run lint
 npm test
 ```
 
+### AI Agent
+
+Small changes to the game can be made by an AI agent:
+
+1. Someone with access to the repository adds the `agent` label to an issue.
+2. Claude edits the files in `site/`. Changes anywhere else are rejected.
+3. The agent opens a pull request from its own account, and the usual checks run.
+4. A person reviews and merges it, then approves the deployment.
+
+The agent can propose a change, but it can't approve, merge or deploy one.
+
 ## What I Learned
 
 - JavaScript fundamentals, including functions, conditionals, and event handling.
@@ -117,6 +131,7 @@ npm test
 - Implementing CI/CD using GitHub Actions.
 - Using OIDC for secure authentication between GitHub Actions and AWS.
 - Separating application code from reusable infrastructure and deployment workflows.
+- Giving an AI agent limited access, and testing that the limits hold.
 
 ## Project Preview
 
